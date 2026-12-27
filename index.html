@@ -15,13 +15,14 @@ main{max-width:1180px;margin:auto;padding:22px 16px 60px}.welcome{display:flex;j
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0}.search{flex:1;min-width:180px;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px 14px;color:var(--text);outline:none}.filters{display:flex;gap:7px;flex-wrap:wrap}.filter{background:transparent;border:1px solid var(--line);color:var(--muted);padding:10px 14px;border-radius:12px}.filter.active{background:#35151b;color:#ff7584;border-color:#7e2635}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.device{padding:17px;cursor:pointer;transition:.18s}.device:hover{border-color:#37614d;transform:translateY(-2px)}.device-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.device-name{font-weight:750;font-size:17px}.device-id{color:var(--muted);font-size:12px;margin-top:3px}.device-icon{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:#0b3025;color:var(--green);font-size:21px;margin-right:10px}.identity{display:flex;align-items:center}.status{font-size:12px;font-weight:700}.online{color:var(--green)}.offline{color:#8b9690}.details{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0 12px}.value{font-weight:650;margin-top:5px}.battery{display:flex;align-items:center;gap:8px}.bar{width:54px;height:9px;border:1px solid #69766f;border-radius:5px;overflow:hidden}.fill{height:100%;background:var(--green)}.fill.low{background:var(--red)}.notice{color:var(--muted);font-size:12px;margin-top:15px;text-align:center}
 .btn{cursor:pointer}.btn.primary{background:#063c2b;border-color:#08744f;color:#9dffda}.btn.danger{color:#ff8794}
-.modal-wrap{display:none;position:fixed;inset:0;background:#000b;z-index:10;padding:18px;align-items:center;justify-content:center}.modal-wrap.show{display:flex}.modal{width:min(620px,100%);max-height:90vh;overflow:auto;background:#101714;border:1px solid #34483c;border-radius:20px;padding:20px}.modal-head{display:flex;justify-content:space-between;align-items:center}.tabs{display:flex;gap:7px;border-bottom:1px solid var(--line);margin:18px 0}.tab{padding:10px;border:0;background:none;color:var(--muted)}.tab.active{color:#ff7181;border-bottom:2px solid var(--red)}.tab-content{color:#c5d1ca;min-height:90px}.footer{border-top:1px solid var(--line);margin-top:26px;padding-top:18px;color:var(--muted);font-size:12px}
+.modal-wrap{display:none;position:fixed;inset:0;background:#000b;z-index:10;padding:18px;align-items:center;justify-content:center}.modal-wrap.show{display:flex}.modal{width:min(620px,100%);max-height:90vh;overflow:auto;background:#101714;border:1px solid #34483c;border-radius:20px;padding:20px}.modal-head{display:flex;justify-content:space-between;align-items:center}.tabs{display:flex;gap:7px;border-bottom:1px solid var(--line);margin:18px 0}.tab{padding:10px;border:0;background:none;color:var(--muted)}.tab.active{color:#ff7181;border-bottom:2px solid var(--red)}.tab-content{color:#c5d1ca;min-height:90px}.auth-wrap{max-width:440px;margin:8vh auto;padding:22px 16px}.auth-card{background:linear-gradient(145deg,#141b17,#0e1311);border:1px solid var(--line);border-radius:18px;padding:22px}.auth-card h1{margin:0 0 8px}.auth-card p{color:var(--muted)}.auth-input{width:100%;margin:8px 0 12px;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:13px;color:var(--text)}.auth-actions{display:flex;gap:9px;flex-wrap:wrap}.auth-error{color:#ff8794;min-height:22px;font-size:13px}.auth-note{font-size:12px;color:var(--muted);margin-top:14px}.footer{border-top:1px solid var(--line);margin-top:26px;padding-top:18px;color:var(--muted);font-size:12px}
 @media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.welcome{align-items:start;flex-direction:column}.header-right .pill{font-size:12px}}
 </style>
 </head>
 <body>
-<header><div class="brand"><span class="dot"></span><span>DARK PANEL <span style="color:var(--green)">PRO</span></span></div><div class="header-right"><span class="pill">● Demo Mode</span><button class="btn" id="roleBtn">Role: Admin</button></div></header>
-<main>
+<header><div class="brand"><span class="dot"></span><span>DARK PANEL <span style="color:var(--green)">PRO</span></span></div><div class="header-right"><span class="pill" id="sessionStatus">● Signed out</span><span class="pill" id="roleBtn">Role: —</span><button class="btn" id="signOut" style="display:none">Sign out</button></div></header>
+<section class="auth-wrap" id="authView"><div class="auth-card"><div class="label">DARK PANEL PRO ACCOUNT</div><h1>Sign in</h1><p>Sign in to open your dashboard, or create a standard user account.</p><label for="authEmail">Email</label><input class="auth-input" id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"><label for="authPassword">Password</label><input class="auth-input" id="authPassword" type="password" autocomplete="current-password" placeholder="Password"><div class="auth-actions"><button class="btn primary" id="loginBtn">Sign in</button><button class="btn" id="registerBtn">Create user account</button></div><div class="auth-error" id="authError" role="alert"></div><div class="auth-note">New accounts receive standard User access. Admin access is assigned securely by the project owner; it cannot be selected during sign-up.</div></div></section>
+<main id="dashboardView" style="display:none">
 <section class="welcome"><div><h1>Device Dashboard</h1><div class="sub">Welcome back. Here is your demo overview.</div></div><button class="btn primary" id="refresh">↻ Refresh Demo</button></section>
 <section class="stats">
 <div class="stat"><small>Total Devices</small><strong id="total">8</strong></div>
@@ -60,8 +61,78 @@ function showTab(t){document.querySelectorAll(".tab").forEach(b=>b.classList.tog
 $("#filters").onclick=e=>{if(e.target.dataset.filter){current=e.target.dataset.filter;document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b===e.target));render()}};
 $("#search").oninput=render;$("#close").onclick=()=>$("#modal").classList.remove("show");$("#modal").onclick=e=>{if(e.target.id==="modal")$("#modal").classList.remove("show")};
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
-$("#roleBtn").onclick=()=>{role=role==="Admin"?"User":"Admin";$("#roleBtn").textContent="Role: "+role;};
+// Role is read from the verified Firebase token; it cannot be changed from this page.
 $("#refresh").onclick=()=>{devices.forEach(d=>{if(d.status==="Online"&&d.battery>0)d.battery=Math.max(1,Math.min(100,d.battery+(Math.random()>.5?1:-1))) });render()};
 render();
 </script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, getIdTokenResult } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyASTBslCCVEt_RWmVzeL5l6A7QzxnPUf6Y",
+  authDomain: "dark-panel-pro.firebaseapp.com",
+  projectId: "dark-panel-pro",
+  storageBucket: "dark-panel-pro.firebasestorage.app",
+  messagingSenderId: "959051579141",
+  appId: "1:959051579141:web:2e95fa08b2b477b69ec16c",
+  measurementId: "G-29YNJQ64N9"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const $id = id => document.getElementById(id);
+const errorText = err => {
+  const map = {
+    "auth/invalid-credential":"Email या Password सही नहीं है।",
+    "auth/email-already-in-use":"यह Email पहले से रजिस्टर है।",
+    "auth/weak-password":"Password कम से कम 6 अक्षरों का होना चाहिए।",
+    "auth/invalid-email":"सही Email address डालें।",
+    "auth/too-many-requests":"बहुत बार कोशिश हुई है। कुछ देर बाद फिर कोशिश करें।",
+    "auth/network-request-failed":"Internet connection जाँचें और फिर कोशिश करें।"
+  };
+  return map[err.code] || "Login नहीं हो पाया। कृपया जानकारी जाँचकर फिर कोशिश करें।";
+};
+$id("loginBtn").addEventListener("click", async () => {
+  $id("authError").textContent = "";
+  const email = $id("authEmail").value.trim();
+  const password = $id("authPassword").value;
+  if (!email || !password) { $id("authError").textContent = "Email और Password दोनों भरें।"; return; }
+  try { await signInWithEmailAndPassword(auth, email, password); }
+  catch (err) { $id("authError").textContent = errorText(err); }
+});
+$id("registerBtn").addEventListener("click", async () => {
+  $id("authError").textContent = "";
+  const email = $id("authEmail").value.trim();
+  const password = $id("authPassword").value;
+  if (!email || !password) { $id("authError").textContent = "Email और Password दोनों भरें।"; return; }
+  try { await createUserWithEmailAndPassword(auth, email, password); }
+  catch (err) { $id("authError").textContent = errorText(err); }
+});
+$id("signOut").addEventListener("click", () => signOut(auth));
+onAuthStateChanged(auth, async user => {
+  if (!user) {
+    $id("authView").style.display = "block";
+    $id("dashboardView").style.display = "none";
+    $id("sessionStatus").textContent = "● Signed out";
+    $id("roleBtn").textContent = "Role: —";
+    $id("signOut").style.display = "none";
+    return;
+  }
+  try {
+    const token = await getIdTokenResult(user, true);
+    const isAdmin = token.claims.admin === true;
+    window.darkPanelRole = isAdmin ? "Admin" : "User";
+    $id("authView").style.display = "none";
+    $id("dashboardView").style.display = "block";
+    $id("sessionStatus").textContent = "● Signed in";
+    $id("roleBtn").textContent = "Role: " + window.darkPanelRole;
+    $id("signOut").style.display = "inline-block";
+    document.querySelector(".welcome .sub").textContent = "Signed in as " + user.email + " · " + window.darkPanelRole + " access · Device cards remain demo data.";
+  } catch (err) {
+    $id("authError").textContent = "Account role load नहीं हुआ। दोबारा sign in करें।";
+  }
+});
+</script>
+
 </body></html>
