@@ -16,6 +16,17 @@ main{max-width:1180px;margin:auto;padding:22px 16px 60px}.welcome{display:flex;j
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.device{padding:17px;cursor:pointer;transition:.18s}.device:hover{border-color:#37614d;transform:translateY(-2px)}.device-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.device-name{font-weight:750;font-size:17px}.device-id{color:var(--muted);font-size:12px;margin-top:3px}.device-icon{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:#0b3025;color:var(--green);font-size:21px;margin-right:10px}.identity{display:flex;align-items:center}.status{font-size:12px;font-weight:700}.online{color:var(--green)}.offline{color:#8b9690}.details{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0 12px}.value{font-weight:650;margin-top:5px}.battery{display:flex;align-items:center;gap:8px}.bar{width:54px;height:9px;border:1px solid #69766f;border-radius:5px;overflow:hidden}.fill{height:100%;background:var(--green)}.fill.low{background:var(--red)}.notice{color:var(--muted);font-size:12px;margin-top:15px;text-align:center}
 .btn{cursor:pointer}.btn.primary{background:#063c2b;border-color:#08744f;color:#9dffda}.btn.danger{color:#ff8794}
 .modal-wrap{display:none;position:fixed;inset:0;background:#000b;z-index:10;padding:18px;align-items:center;justify-content:center}.modal-wrap.show{display:flex}.modal{width:min(620px,100%);max-height:90vh;overflow:auto;background:#101714;border:1px solid #34483c;border-radius:20px;padding:20px}.modal-head{display:flex;justify-content:space-between;align-items:center}.tabs{display:flex;gap:7px;border-bottom:1px solid var(--line);margin:18px 0}.tab{padding:10px;border:0;background:none;color:var(--muted)}.tab.active{color:#ff7181;border-bottom:2px solid var(--red)}.tab-content{color:#c5d1ca;min-height:90px}.auth-wrap{max-width:440px;margin:8vh auto;padding:22px 16px}.auth-card{background:linear-gradient(145deg,#141b17,#0e1311);border:1px solid var(--line);border-radius:18px;padding:22px}.auth-card h1{margin:0 0 8px}.auth-card p{color:var(--muted)}.auth-input{width:100%;margin:8px 0 12px;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:13px;color:var(--text)}.auth-actions{display:flex;gap:9px;flex-wrap:wrap}.auth-error{color:#ff8794;min-height:22px;font-size:13px}.auth-note{font-size:12px;color:var(--muted);margin-top:14px}.footer{border-top:1px solid var(--line);margin-top:26px;padding-top:18px;color:var(--muted);font-size:12px}
+.admin-panel{display:none;margin:22px 0;background:linear-gradient(145deg,#141b17,#0e1311);border:1px solid #31513f;border-radius:17px;padding:17px}
+.admin-panel h2{margin:0 0 5px}.admin-panel p{color:var(--muted);font-size:13px;margin:0 0 14px}
+.admin-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
+.admin-form input{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--text)}
+.admin-table-wrap{overflow-x:auto}.admin-table{width:100%;border-collapse:collapse;min-width:560px;font-size:13px}
+.admin-table th,.admin-table td{padding:11px 8px;text-align:left;border-bottom:1px solid var(--line)}
+.admin-table th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.admin-actions{display:flex;gap:6px;flex-wrap:wrap}.admin-actions button{padding:7px 9px;font-size:12px}
+.admin-message{min-height:20px;color:var(--green);font-size:13px;margin:8px 0}
+@media(max-width:650px){.admin-form{grid-template-columns:1fr}.admin-panel{padding:13px}}
+
 @media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.welcome{align-items:start;flex-direction:column}.header-right .pill{font-size:12px}}
 </style>
 </head>
@@ -33,6 +44,24 @@ main{max-width:1180px;margin:auto;padding:22px 16px 60px}.welcome{display:flex;j
 <div class="toolbar"><input class="search" id="search" placeholder="⌕  Search devices or labels…"><div class="filters" id="filters"><button class="filter active" data-filter="All">All</button><button class="filter" data-filter="Online">Online</button><button class="filter" data-filter="Offline">Offline</button><button class="filter" data-filter="Starred">Starred</button></div></div>
 <section class="grid" id="devices"></section>
 <div class="notice">Demo dashboard only · No phone data, SMS, OTP, contacts or banking information is collected.</div>
+<section class="admin-panel" id="adminUsersPanel" aria-labelledby="adminUsersTitle">
+  <h2 id="adminUsersTitle">User Management</h2>
+  <p>Admin controls · Create accounts, manage access and assign roles. Only verified Admin accounts can use these actions.</p>
+  <form class="admin-form" id="createUserForm">
+    <input id="newUserName" type="text" autocomplete="name" placeholder="Full name">
+    <input id="newUserEmail" type="email" autocomplete="off" placeholder="User email" required>
+    <input id="newUserPassword" type="password" autocomplete="new-password" minlength="6" placeholder="Temporary password (min 6)" required>
+    <button class="btn primary" type="submit">＋ Create User</button>
+    <button class="btn" type="button" id="reloadUsers">↻ Refresh Users</button>
+  </form>
+  <div class="admin-message" id="adminUsersMessage" role="status"></div>
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead><tr><th>Email / Name</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="adminUsersBody"><tr><td colspan="4">Loading users…</td></tr></tbody>
+    </table>
+  </div>
+</section>
 <div class="footer">DARK PANEL PRO · Secure device inventory prototype · Admin and User interface preview</div>
 </main>
 <div class="modal-wrap" id="modal"><div class="modal"><div class="modal-head"><div><div class="label">DEVICE DETAILS</div><h2 id="modalTitle" style="margin:4px 0"></h2></div><button class="btn" id="close">✕</button></div><div class="tabs"><button class="tab active" data-tab="Info">Info</button><button class="tab" data-tab="Activity">Activity</button><button class="tab" data-tab="Access">Access</button></div><div class="tab-content" id="tabContent"></div></div></div>
@@ -69,6 +98,7 @@ render();
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, getIdTokenResult } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyASTBslCCVEt_RWmVzeL5l6A7QzxnPUf6Y",
@@ -81,6 +111,11 @@ const firebaseConfig = {
 };
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+const functions = getFunctions(app, "asia-south1");
+const listUsersCall = httpsCallable(functions, "listUsers");
+const createPanelUserCall = httpsCallable(functions, "createPanelUser");
+const setPanelUserStatusCall = httpsCallable(functions, "setPanelUserStatus");
+const setPanelUserRoleCall = httpsCallable(functions, "setPanelUserRole");
 const $id = id => document.getElementById(id);
 const errorText = err => {
   const map = {
@@ -110,6 +145,71 @@ $id("registerBtn").addEventListener("click", async () => {
   catch (err) { $id("authError").textContent = errorText(err); }
 });
 $id("signOut").addEventListener("click", () => signOut(auth));
+
+const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+function showAdminMessage(message, isError = false) {
+  $id("adminUsersMessage").textContent = message;
+  $id("adminUsersMessage").style.color = isError ? "var(--red)" : "var(--green)";
+}
+async function refreshAdminUsers() {
+  $id("adminUsersBody").innerHTML = '<tr><td colspan="4">Loading users…</td></tr>';
+  showAdminMessage("");
+  try {
+    const result = await listUsersCall({});
+    const users = result.data.users || [];
+    $id("adminUsersBody").innerHTML = users.map(user => {
+      const locked = user.disabled;
+      const self = auth.currentUser && user.uid === auth.currentUser.uid;
+      return '<tr>' +
+        '<td><strong>' + escapeHTML(user.displayName || user.email || "Unnamed user") + '</strong><br><span style="color:var(--muted)">' + escapeHTML(user.email) + '</span></td>' +
+        '<td>' + escapeHTML(user.role) + '</td>' +
+        '<td style="color:' + (locked ? 'var(--red)' : 'var(--green)') + '">' + (locked ? 'Blocked' : 'Active') + '</td>' +
+        '<td><div class="admin-actions">' +
+        '<button class="btn" data-action="role" data-uid="' + escapeHTML(user.uid) + '" data-role="' + (user.role === "Admin" ? "User" : "Admin") + '"' + (self ? ' disabled' : '') + '>' + (user.role === "Admin" ? "Make User" : "Make Admin") + '</button>' +
+        '<button class="btn ' + (locked ? 'primary' : 'danger') + '" data-action="status" data-uid="' + escapeHTML(user.uid) + '" data-disabled="' + (!locked) + '"' + (self ? ' disabled' : '') + '>' + (locked ? "Unblock" : "Block") + '</button>' +
+        '</div></td></tr>';
+    }).join("") || '<tr><td colspan="4">No users found.</td></tr>';
+    if (result.data.nextPageToken) showAdminMessage("Showing first 100 users. More users are available in Firebase Authentication.");
+  } catch (error) {
+    $id("adminUsersBody").innerHTML = '<tr><td colspan="4">Could not load users.</td></tr>';
+    showAdminMessage(error.message || "User list could not be loaded.", true);
+  }
+}
+$id("reloadUsers").addEventListener("click", refreshAdminUsers);
+$id("createUserForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const email = $id("newUserEmail").value.trim();
+  const password = $id("newUserPassword").value;
+  const displayName = $id("newUserName").value.trim();
+  showAdminMessage("Creating user…");
+  try {
+    const result = await createPanelUserCall({email, password, displayName});
+    $id("createUserForm").reset();
+    showAdminMessage("User created: " + result.data.email);
+    await refreshAdminUsers();
+  } catch (error) {
+    showAdminMessage(error.message || "Could not create user.", true);
+  }
+});
+$id("adminUsersBody").addEventListener("click", async event => {
+  const button = event.target.closest("button[data-action]");
+  if (!button || button.disabled) return;
+  const uid = button.dataset.uid;
+  button.disabled = true;
+  showAdminMessage("Updating account…");
+  try {
+    if (button.dataset.action === "status") {
+      await setPanelUserStatusCall({uid, disabled: button.dataset.disabled === "true"});
+    } else if (button.dataset.action === "role") {
+      await setPanelUserRoleCall({uid, role: button.dataset.role});
+    }
+    await refreshAdminUsers();
+    showAdminMessage("User access updated.");
+  } catch (error) {
+    button.disabled = false;
+    showAdminMessage(error.message || "Could not update user.", true);
+  }
+});
 onAuthStateChanged(auth, async user => {
   if (!user) {
     $id("authView").style.display = "block";
@@ -117,6 +217,7 @@ onAuthStateChanged(auth, async user => {
     $id("sessionStatus").textContent = "● Signed out";
     $id("roleBtn").textContent = "Role: —";
     $id("signOut").style.display = "none";
+    $id("adminUsersPanel").style.display = "none";
     return;
   }
   try {
@@ -128,6 +229,8 @@ onAuthStateChanged(auth, async user => {
     $id("sessionStatus").textContent = "● Signed in";
     $id("roleBtn").textContent = "Role: " + window.darkPanelRole;
     $id("signOut").style.display = "inline-block";
+    $id("adminUsersPanel").style.display = isAdmin ? "block" : "none";
+    if (isAdmin) await refreshAdminUsers();
     document.querySelector(".welcome .sub").textContent = "Signed in as " + user.email + " · " + window.darkPanelRole + " access · Device cards remain demo data.";
   } catch (err) {
     $id("authError").textContent = "Account role load नहीं हुआ। दोबारा sign in करें।";
