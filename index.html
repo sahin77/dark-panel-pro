@@ -99,7 +99,7 @@ render();
 import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,updateProfile,signOut,getIdTokenResult} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {getFirestore,collection,doc,getDoc,getDocs,setDoc,updateDoc,serverTimestamp,onSnapshot} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-const config={apiKey:"AIzaSyASTBslCCVEt_RWmVzeL5A7QzxnPUf6Y",authDomain:"dark-panel-pro.firebaseapp.com",projectId:"dark-panel-pro",storageBucket:"dark-panel-pro.firebasestorage.app",messagingSenderId:"959051579141",appId:"1:959051579141:web:2e95fa08b2b477b69ec16c",measurementId:"G-29YNJQ64N9"};
+const config={apiKey:"AIzaSyASTBslCCVEt_RWmVzeL5l6A7QzxnPUf6Y",authDomain:"dark-panel-pro.firebaseapp.com",projectId:"dark-panel-pro",storageBucket:"dark-panel-pro.firebasestorage.app",messagingSenderId:"959051579141",appId:"1:959051579141:web:2e95fa08b2b477b69ec16c",measurementId:"G-29YNJQ64N9"};
 const app=getApps().find(x=>x.name==="[DEFAULT]")||initializeApp(config),auth=getAuth(app),db=getFirestore(app),$id=id=>document.getElementById(id);
 let stopProfile=null,profileNow=null;
 const errText=e=>({"auth/invalid-credential":"Email या Password सही नहीं है।","auth/email-already-in-use":"यह Email पहले से रजिस्टर है।","auth/weak-password":"Password कम से कम 6 अक्षरों का होना चाहिए।","auth/invalid-email":"सही Email डालें।","permission-denied":"Firestore Rules लागू नहीं हुए हैं या अनुमति नहीं है।"}[e.code]||e.message||"काम पूरा नहीं हुआ।");
