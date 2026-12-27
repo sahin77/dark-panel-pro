@@ -4,15 +4,47 @@ service cloud.firestore {
     function signedIn() {
       return request.auth != null;
     }
-    function isAdmin() {
+    function hasAdminClaim() {
       return signedIn() && request.auth.token.admin == true;
+    }
+    function hasAdminProfile() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Admin'
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'Active';
+    }
+    function isAdmin() {
+      return hasAdminClaim() || hasAdminProfile();
     }
 
     match /users/{userId} {
       allow get: if signedIn() && (request.auth.uid == userId || isAdmin());
       allow list: if isAdmin();
-      // User and role changes are performed only by trusted Cloud Functions.
-      allow create, update, delete: if false;
+
+      // Users can create only their own standard account record.
+      // The original owner can initialize their Admin record using the
+      // custom claim that was assigned through the Firebase Admin SDK.
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.uid == userId
+        && request.resource.data.status == 'Active'
+        && request.resource.data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'role', 'status', 'createdAt'
+        ])
+        && (
+          request.resource.data.role == 'User'
+          || (hasAdminClaim() && request.resource.data.role == 'Admin')
+        );
+
+      // Only an Admin can change another user's role or panel status.
+      allow update: if isAdmin()
+        && request.auth.uid != userId
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['role', 'status', 'updatedAt'])
+        && (!('role' in request.resource.data) || request.resource.data.role in ['Admin', 'User'])
+        && (!('status' in request.resource.data) || request.resource.data.status in ['Active', 'Blocked']);
+
+      allow delete: if false;
     }
 
     match /{document=**} {
