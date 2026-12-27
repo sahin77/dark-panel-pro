@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b0a">
+<title>Dark Panel Pro</title>
+<style>
+:root{--bg:#080b0a;--panel:#111715;--panel2:#151d19;--line:#26332d;--muted:#82918a;--text:#edf5f0;--green:#00d895;--red:#ff5267;--blue:#4ca7ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Inter,system-ui,Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#090d0bf2;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.12em}.dot{width:11px;height:11px;border-radius:50%;background:var(--green);box-shadow:0 0 16px var(--green)}
+.header-right{display:flex;gap:8px;align-items:center}.pill,.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:9px 12px}
+main{max-width:1180px;margin:auto;padding:22px 16px 60px}.welcome{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:8px 0 20px}.welcome h1{font-size:clamp(25px,4vw,36px);margin:0}.sub{color:var(--muted);margin-top:5px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}.stat,.device,.panel{background:linear-gradient(145deg,#141b17,#0e1311);border:1px solid var(--line);border-radius:17px}.stat{padding:16px}.stat small,.label{color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-size:11px}.stat strong{display:block;font-size:27px;margin-top:5px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0}.search{flex:1;min-width:180px;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px 14px;color:var(--text);outline:none}.filters{display:flex;gap:7px;flex-wrap:wrap}.filter{background:transparent;border:1px solid var(--line);color:var(--muted);padding:10px 14px;border-radius:12px}.filter.active{background:#35151b;color:#ff7584;border-color:#7e2635}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.device{padding:17px;cursor:pointer;transition:.18s}.device:hover{border-color:#37614d;transform:translateY(-2px)}.device-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.device-name{font-weight:750;font-size:17px}.device-id{color:var(--muted);font-size:12px;margin-top:3px}.device-icon{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:#0b3025;color:var(--green);font-size:21px;margin-right:10px}.identity{display:flex;align-items:center}.status{font-size:12px;font-weight:700}.online{color:var(--green)}.offline{color:#8b9690}.details{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0 12px}.value{font-weight:650;margin-top:5px}.battery{display:flex;align-items:center;gap:8px}.bar{width:54px;height:9px;border:1px solid #69766f;border-radius:5px;overflow:hidden}.fill{height:100%;background:var(--green)}.fill.low{background:var(--red)}.notice{color:var(--muted);font-size:12px;margin-top:15px;text-align:center}
+.btn{cursor:pointer}.btn.primary{background:#063c2b;border-color:#08744f;color:#9dffda}.btn.danger{color:#ff8794}
+.modal-wrap{display:none;position:fixed;inset:0;background:#000b;z-index:10;padding:18px;align-items:center;justify-content:center}.modal-wrap.show{display:flex}.modal{width:min(620px,100%);max-height:90vh;overflow:auto;background:#101714;border:1px solid #34483c;border-radius:20px;padding:20px}.modal-head{display:flex;justify-content:space-between;align-items:center}.tabs{display:flex;gap:7px;border-bottom:1px solid var(--line);margin:18px 0}.tab{padding:10px;border:0;background:none;color:var(--muted)}.tab.active{color:#ff7181;border-bottom:2px solid var(--red)}.tab-content{color:#c5d1ca;min-height:90px}.footer{border-top:1px solid var(--line);margin-top:26px;padding-top:18px;color:var(--muted);font-size:12px}
+@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.welcome{align-items:start;flex-direction:column}.header-right .pill{font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><span class="dot"></span><span>DARK PANEL <span style="color:var(--green)">PRO</span></span></div><div class="header-right"><span class="pill">● Demo Mode</span><button class="btn" id="roleBtn">Role: Admin</button></div></header>
+<main>
+<section class="welcome"><div><h1>Device Dashboard</h1><div class="sub">Welcome back. Here is your demo overview.</div></div><button class="btn primary" id="refresh">↻ Refresh Demo</button></section>
+<section class="stats">
+<div class="stat"><small>Total Devices</small><strong id="total">8</strong></div>
+<div class="stat"><small>Online</small><strong class="online" id="online">5</strong></div>
+<div class="stat"><small>Offline</small><strong id="offline">3</strong></div>
+<div class="stat"><small>Low Battery</small><strong style="color:var(--red)" id="low">2</strong></div>
+</section>
+<div class="toolbar"><input class="search" id="search" placeholder="⌕  Search devices or labels…"><div class="filters" id="filters"><button class="filter active" data-filter="All">All</button><button class="filter" data-filter="Online">Online</button><button class="filter" data-filter="Offline">Offline</button><button class="filter" data-filter="Starred">Starred</button></div></div>
+<section class="grid" id="devices"></section>
+<div class="notice">Demo dashboard only · No phone data, SMS, OTP, contacts or banking information is collected.</div>
+<div class="footer">DARK PANEL PRO · Secure device inventory prototype · Admin and User interface preview</div>
+</main>
+<div class="modal-wrap" id="modal"><div class="modal"><div class="modal-head"><div><div class="label">DEVICE DETAILS</div><h2 id="modalTitle" style="margin:4px 0"></h2></div><button class="btn" id="close">✕</button></div><div class="tabs"><button class="tab active" data-tab="Info">Info</button><button class="tab" data-tab="Activity">Activity</button><button class="tab" data-tab="Access">Access</button></div><div class="tab-content" id="tabContent"></div></div></div>
+<script>
+const devices=[
+ {name:"Studio Phone",id:"DP-1042",status:"Online",battery:82,network:"Wi-Fi",star:true,owner:"Admin"},
+ {name:"Test Android",id:"DP-1043",status:"Online",battery:14,network:"4G",star:false,owner:"User"},
+ {name:"Office Tablet",id:"DP-1044",status:"Offline",battery:0,network:"—",star:false,owner:"Admin"},
+ {name:"Demo Device 04",id:"DP-1045",status:"Online",battery:67,network:"Wi-Fi",star:true,owner:"User"},
+ {name:"Demo Device 05",id:"DP-1046",status:"Offline",battery:0,network:"—",star:false,owner:"User"},
+ {name:"Field Test",id:"DP-1047",status:"Online",battery:9,network:"4G",star:false,owner:"Admin"},
+ {name:"Spare Android",id:"DP-1048",status:"Offline",battery:0,network:"—",star:false,owner:"User"},
+ {name:"Demo Device 08",id:"DP-1049",status:"Online",battery:94,network:"Wi-Fi",star:false,owner:"Admin"}
+];
+let current="All",selected=null,role="Admin";
+const $=s=>document.querySelector(s);
+function render(){
+ const q=$("#search").value.toLowerCase();
+ const list=devices.filter(d=>(current==="All"||(current==="Starred"?d.star:d.status===current))&&(d.name+d.id+d.network).toLowerCase().includes(q));
+ $("#devices").innerHTML=list.map(d=>`<article class="device" data-id="${d.id}"><div class="device-top"><div class="identity"><div class="device-icon">⌁</div><div><div class="device-name">${d.name}</div><div class="device-id">${d.id}</div></div></div><span style="color:${d.star?'#f5c65c':'#65736b'}">${d.star?'★':'☆'}</span></div><div class="details"><div><div class="label">Platform</div><div class="value">Android · Demo</div></div><div><div class="label">Battery</div><div class="value battery"><span class="bar"><span class="fill ${d.battery<20?'low':''}" style="display:block;width:${d.battery}%"></span></span><span style="color:${d.battery<20?'var(--red)':'var(--text)'}">${d.battery}%</span></div></div><div><div class="label">Network</div><div class="value">${d.network}</div></div><div><div class="label">Assigned role</div><div class="value">${d.owner}</div></div></div><div class="status ${d.status==='Online'?'online':'offline'}">● ${d.status}</div></article>`).join("")||'<div class="sub">No matching devices found.</div>';
+ $("#total").textContent=devices.length;$("#online").textContent=devices.filter(d=>d.status==="Online").length;$("#offline").textContent=devices.filter(d=>d.status==="Offline").length;$("#low").textContent=devices.filter(d=>d.battery>0&&d.battery<20).length;
+ document.querySelectorAll(".device").forEach(el=>el.onclick=()=>openDevice(devices.find(d=>d.id===el.dataset.id)));
+}
+function openDevice(d){selected=d;$("#modalTitle").textContent=d.name;$("#modal").classList.add("show");showTab("Info")}
+function showTab(t){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===t));$("#tabContent").textContent=t==="Info"?`Device ID: ${selected.id} · Status: ${selected.status} · Battery: ${selected.battery}% · Network: ${selected.network}. This is sample information only.`:t==="Activity"?"Demo activity: Device record created. No private device content is accessed.":"Access is controlled by the account owner. User access can be granted or revoked in the production version."}
+$("#filters").onclick=e=>{if(e.target.dataset.filter){current=e.target.dataset.filter;document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b===e.target));render()}};
+$("#search").oninput=render;$("#close").onclick=()=>$("#modal").classList.remove("show");$("#modal").onclick=e=>{if(e.target.id==="modal")$("#modal").classList.remove("show")};
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$("#roleBtn").onclick=()=>{role=role==="Admin"?"User":"Admin";$("#roleBtn").textContent="Role: "+role;};
+$("#refresh").onclick=()=>{devices.forEach(d=>{if(d.status==="Online"&&d.battery>0)d.battery=Math.max(1,Math.min(100,d.battery+(Math.random()>.5?1:-1))) });render()};
+render();
+</script>
+</body></html>
